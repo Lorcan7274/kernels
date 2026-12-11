@@ -1,4 +1,3 @@
-// from pmpp
 void blur(int *in, int *out, int h, int w) {
 
   // allocate space on device
