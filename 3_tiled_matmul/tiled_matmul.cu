@@ -1,5 +1,3 @@
-% %
-    writefile tiled_matmul.cu
 #define TILE_WIDTH 16
 #include <iostream>
 #include <vector>
