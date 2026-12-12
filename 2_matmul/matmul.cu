@@ -1,4 +1,3 @@
-// from pmpp
 #include <iostream>
 #include <vector>
 
