@@ -9,5 +9,6 @@ logging kernel learning progress
 - [tiled matmul with corner turning](4_corner_turning_matmul/) 11/12/2026
 - [vecadd with vector loads](5_vecadd_float4/) 11/12/2026
 - [atomic histogram](6_histogram_atomic/) 13/12/2026
+- [privatized histogram](7_histogram_privatized/) 13/12/2026
 
 
