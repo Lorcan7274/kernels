@@ -10,5 +10,6 @@ logging kernel learning progress
 - [vecadd with vector loads](5_vecadd_float4/) 11/12/2026
 - [atomic histogram](6_histogram_atomic/) 13/12/2026
 - [privatized histogram](7_histogram_privatized/) 13/12/2026
+- [register tiled matmul](8_matmul_register_tiled/) 15/12/2026
 
 
