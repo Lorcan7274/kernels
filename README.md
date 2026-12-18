@@ -11,5 +11,6 @@ logging kernel learning progress
 - [atomic histogram](6_histogram_atomic/) 13/12/2026
 - [privatized histogram](7_histogram_privatized/) 13/12/2026
 - [register tiled matmul](8_matmul_register_tiled/) 15/12/2026
+- [filter (stream compaction) with warp-aggregated atomics](9_filter_warp_aggregated/) 18/12/2026
 
 

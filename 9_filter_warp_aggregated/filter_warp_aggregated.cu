@@ -4,7 +4,7 @@
 #include <cuda/std/__atomic/scopes.h>
 using namespace cooperative_groups;
 
-__global__ void kernel(unsigned int *in, unsigned int *out, size_t N, unsigned int output_size)
+__global__ void kernel(unsigned int *in, unsigned int *out, size_t N, unsigned int *output_size)
 
 {
 
@@ -15,15 +15,15 @@ __global__ void kernel(unsigned int *in, unsigned int *out, size_t N, unsigned i
     // random condition
     if (val % 2 == 0) {
       coalesced_group activeThreads = coalesced_threads();
+      unsigned int j = 0;
       if (activeThreads.thread_rank() == 0) // the active thread
       {
         unsigned int numActive = activeThreads.size();
 
-        cuda::atomic_ref<unsigned int, cuda::thread_scope_device> output_size_ref(output_size);
-        unsigned int j;
+        cuda::atomic_ref<unsigned int, cuda::thread_scope_device> output_size_ref(*output_size);
         j = output_size_ref.fetch_add(numActive, cuda::memory_order_relaxed);
       }
-      activeThreads.shfl(j, 0);
+      j = activeThreads.shfl(j, 0);
 
       unsigned int offset = activeThreads.thread_rank();
 
@@ -32,7 +32,7 @@ __global__ void kernel(unsigned int *in, unsigned int *out, size_t N, unsigned i
   }
 }
 
-void call_kernel(unsigned int *in, unsigned int *out, size_t N) {
+unsigned int call_kernel(unsigned int *in, unsigned int *out, size_t N) {
 
   // allocate mem
   unsigned int output_size = 0;
@@ -46,12 +46,23 @@ void call_kernel(unsigned int *in, unsigned int *out, size_t N) {
   // copy over
   cudaMemcpy(output_size_d, &output_size, sizeof(unsigned int), cudaMemcpyHostToDevice);
   cudaMemcpy(in_d, in, N * sizeof(unsigned int), cudaMemcpyHostToDevice);
-  cudaMemcpy(out_d, out, N * sizeof(unsigned int), cudaMemcpyHostToDevice);
 
   // kernel
-  kernel<<<>>>(in_d, out_d, N, output_size);
+  int blockSize = 256;
+  int gridSize = (N + blockSize - 1) / blockSize;
+
+  kernel<<<gridSize, blockSize>>>(in_d, out_d, N, output_size_d);
 
   cudaMemcpy(&output_size, output_size_d, sizeof(unsigned int), cudaMemcpyDeviceToHost);
+  // copy just the number of new elements back into output array
+  cudaMemcpy(out, out_d, output_size * sizeof(unsigned int), cudaMemcpyDeviceToHost);
+
+  // frees
+  cudaFree(out_d);
+  cudaFree(in_d);
+  cudaFree(output_size_d);
+
+  return output_size;
 }
 
 int main() {
