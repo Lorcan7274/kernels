@@ -1,0 +1,10 @@
+CompileFlags:
+  Add:
+    - --cuda-path=/opt/cuda
+    - --offload-arch=sm_75
+    - -isystem/usr/include/cccl
+    - -Wno-unknown-cuda-version
+Diagnostics:
+  # False positive: clang's CUDA <new> wrapper clashes with libstdc++ in C++26 mode
+  # (-std=c++26 comes from ~/.config/clangd/config.yaml).
+  Suppress: [cuda_ovl_target]
